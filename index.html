@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>สหายสายเนื้อ 🥩</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700;800&family=Prompt:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a0a00;
+    --surface: #2a1200;
+    --surface2: #3a1a00;
+    --border: #5a3010;
+    --accent: #ff8c00;
+    --accent2: #ff4444;
+    --accent3: #ffd700;
+    --accent4: #ff6b35;
+    --text: #fff5e6;
+    --text2: #c4956a;
+    --green: #4caf50;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Sarabun', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+  /* TOPBAR */
+  .topbar {
+    background: linear-gradient(135deg, #8B0000, #cc3300, #ff6600);
+    padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 4px 20px rgba(255,100,0,0.4);
+  }
+  .topbar-left { display: flex; flex-direction: column; }
+  .topbar-title { font-family: 'Prompt', sans-serif; font-weight: 900; font-size: 1.2rem; color: #fff; letter-spacing: -0.5px; }
+  .topbar-sub { font-size: 0.72rem; color: rgba(255,255,255,0.75); margin-top: 1px; }
+  .clock-badge {
+    background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2);
+    padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; color: #fff; white-space: nowrap;
+  }
+
+  /* TABS */
+  .tabs { display: flex; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: 1; min-width: 72px; padding: 11px 6px; text-align: center; font-family: 'Prompt', sans-serif; font-weight: 600; font-size: 0.78rem; color: var(--text2); cursor: pointer; border-bottom: 3px solid transparent; transition: all .2s; white-space: nowrap; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-icon { font-size: 1.1rem; display: block; margin-bottom: 2px; }
+
+  /* PAGES */
+  .page { display: none; padding: 14px; }
+  .page.active { display: block; }
+
+  /* SECTION LABEL */
+  .sec-label { font-family: 'Prompt', sans-serif; font-weight: 800; font-size: 0.75rem; color: var(--accent); letter-spacing: 1.5px; text-transform: uppercase; margin: 16px 0 8px; display: flex; align-items: center; gap: 8px; }
+  .sec-label::after { content:''; flex:1; height:1px; background: var(--border); }
+
+  /* MENU GRID */
+  .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 4px; }
+  .menu-card {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: var(--radius); padding: 13px 11px; cursor: pointer;
+    position: relative; overflow: hidden; transition: transform .12s, border-color .12s;
+    user-select: none;
+  }
+  .menu-card:active { transform: scale(0.94); }
+  .menu-card.sold { border-color: var(--accent); background: rgba(255,140,0,0.1); }
+  .menu-card-emoji { font-size: 1.8rem; display: block; margin-bottom: 5px; }
+  .menu-card-name { font-family: 'Prompt', sans-serif; font-weight: 700; font-size: 0.88rem; margin-bottom: 4px; line-height: 1.25; }
+  .menu-card-price { color: var(--accent3); font-weight: 700; font-size: 0.82rem; }
+  .menu-card-price .price2 { color: var(--text2); font-size: 0.72rem; }
+  .menu-card-count { position: absolute; top: 9px; right: 9px; background: var(--accent); color: #000; font-family: 'Prompt', sans-serif; font-weight: 900; font-size: 0.82rem; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .menu-card-count.hidden { display: none; }
+
+  /* SIZE MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: var(--surface2); border-radius: 20px 20px 0 0; padding: 20px 16px 32px; width: 100%; max-width: 480px; border-top: 2px solid var(--border); }
+  .modal-title { font-family: 'Prompt', sans-serif; font-weight: 800; font-size: 1.1rem; margin-bottom: 4px; }
+  .modal-sub { color: var(--text2); font-size: 0.8rem; margin-bottom: 16px; }
+  .size-options { display: flex; gap: 10px; margin-bottom: 16px; }
+  .size-opt {
+    flex: 1; padding: 14px 8px; border-radius: 14px; border: 2px solid var(--border);
+    background: var(--surface); color: var(--text2); font-family: 'Prompt', sans-serif;
+    font-weight: 700; font-size: 1rem; cursor: pointer; transition: all .15s; text-align: center;
+  }
+  .size-opt.active { border-color: var(--accent); background: rgba(255,140,0,0.2); color: var(--accent); }
+  .size-opt .opt-price { font-size: 0.78rem; display: block; margin-top: 3px; color: var(--accent3); }
+  .modal-btns { display: flex; gap: 10px; }
+  .modal-cancel { flex: 1; padding: 14px; border-radius: 12px; border: 1.5px solid var(--border); background: transparent; color: var(--text2); font-family: 'Prompt', sans-serif; font-weight: 600; cursor: pointer; }
+  .modal-add { flex: 2; padding: 14px; border-radius: 12px; border: none; background: var(--accent); color: #000; font-family: 'Prompt', sans-serif; font-weight: 800; font-size: 1rem; cursor: pointer; }
+
+  /* CART BAR */
+  .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; gap: 12px; z-index: 100; }
+  .cart-summary { flex: 1; }
+  .cart-dishes { font-family: 'Prompt', sans-serif; font-weight: 800; font-size: 1.3rem; color: var(--accent); }
+  .cart-dishes span { color: var(--text2); font-size: 0.8rem; font-weight: 400; }
+  .cart-thb { color: var(--green); font-weight: 700; font-size: 0.9rem; }
+  .confirm-btn { background: var(--accent); color: #000; font-family: 'Prompt', sans-serif; font-weight: 800; font-size: 0.9rem; border: none; border-radius: 12px; padding: 13px 18px; cursor: pointer; transition: opacity .15s, transform .1s; white-space: nowrap; }
+  .confirm-btn:active { transform: scale(0.95); }
+  .confirm-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* SUMMARY */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .stat-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .stat-label { font-size: 0.73rem; color: var(--text2); margin-bottom: 6px; font-family: 'Prompt', sans-serif; }
+  .stat-value { font-family: 'Prompt', sans-serif; font-weight: 800; font-size: 1.7rem; color: var(--accent); }
+  .stat-value.green { color: var(--green); }
+  .stat-value.gold { color: var(--accent3); }
+  .stat-value.red { color: var(--accent2); }
+  .stat-sub { font-size: 0.72rem; color: var(--text2); margin-top: 2px; }
+
+  /* RANK */
+  .rank-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+  .rank-item { background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 13px; display: flex; align-items: center; gap: 11px; }
+  .rank-no { font-family: 'Prompt', sans-serif; font-weight: 900; font-size: 1.1rem; width: 26px; text-align: center; color: var(--text2); }
+  .rank-no.gold { color: #ffd700; } .rank-no.silver { color: #c0c0c0; } .rank-no.bronze { color: #cd7f32; }
+  .rank-emoji { font-size: 1.5rem; }
+  .rank-info { flex: 1; }
+  .rank-name { font-family: 'Prompt', sans-serif; font-weight: 700; font-size: 0.88rem; }
+  .rank-detail { font-size: 0.72rem; color: var(--text2); }
+  .rank-cups { font-family: 'Prompt', sans-serif; font-weight: 800; font-size: 1rem; color: var(--accent); text-align: right; }
+  .rank-cups span { display: block; font-size: 0.7rem; color: var(--green); font-weight: 600; }
+
+  /* HISTORY */
+  .history-list { display: flex; flex-direction: column; gap: 8px; }
+  .history-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .history-time { font-size: 0.73rem; color: var(--text2); }
+  .history-items { font-size: 0.83rem; font-weight: 600; margin: 3px 0; line-height: 1.5; }
+  .history-total { color: var(--green); font-weight: 800; font-size: 0.95rem; white-space: nowrap; }
+
+  /* NOTE */
+  .note-card { background: rgba(255,140,0,0.08); border: 1px solid rgba(255,140,0,0.3); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.82rem; color: var(--text2); line-height: 1.6; }
+
+  /* TOAST */
+  .toast { position: fixed; top: 76px; left: 50%; transform: translateX(-50%) translateY(-16px); background: var(--accent); color: #000; font-family: 'Prompt', sans-serif; font-weight: 700; padding: 9px 18px; border-radius: 20px; font-size: 0.88rem; opacity: 0; transition: all .3s; pointer-events: none; z-index: 999; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .page-spacer { height: 80px; }
+  .empty { text-align: center; padding: 40px 20px; color: var(--text2); }
+  .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+  .reset-area { margin-top: 20px; text-align: center; }
+  .reset-btn { background: transparent; border: 1.5px solid var(--accent2); color: var(--accent2); font-family: 'Prompt', sans-serif; font-weight: 600; padding: 10px 24px; border-radius: 10px; cursor: pointer; font-size: 0.85rem; }
+
+  @media (min-width: 480px) {
+    .menu-grid { grid-template-columns: repeat(3, 1fr); }
+    .stat-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-title">🥩 สหายสายเนื้อ</div>
+    <div class="topbar-sub" id="topDate">ระบบบันทึกการขาย</div>
+  </div>
+  <div class="clock-badge" id="clockBadge">--:--</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="showPage('sell',this)"><span class="tab-icon">🛒</span>รับออเดอร์</div>
+  <div class="tab" onclick="showPage('summary',this)"><span class="tab-icon">📊</span>ยอดวันนี้</div>
+  <div class="tab" onclick="showPage('history',this)"><span class="tab-icon">🕐</span>ประวัติ</div>
+  <div class="tab" onclick="showPage('menu',this)"><span class="tab-icon">📋</span>เมนู</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- SIZE MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">ดับหวาน</div>
+    <div class="modal-sub" id="modalSub">เลือกขนาด / ราคา</div>
+    <div class="size-options" id="sizeOptions"></div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">ยกเลิก</button>
+      <button class="modal-add" onclick="addFromModal()">✅ เพิ่มออเดอร์</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: SELL ═══ -->
+<div class="page active" id="page-sell">
+  <div class="note-card">💡 กดเมนูเพื่อเพิ่มออเดอร์ — เมนูที่มี 2 ราคาจะให้เลือก size</div>
+  <div id="menuContainer"></div>
+  <div class="page-spacer"></div>
+</div>
+
+<!-- ═══ PAGE: SUMMARY ═══ -->
+<div class="page" id="page-summary">
+  <div class="stat-grid" id="statGrid"></div>
+  <div class="sec-label">🏆 เมนูขายดี</div>
+  <div class="rank-list" id="rankList"></div>
+  <div class="reset-area">
+    <button class="reset-btn" onclick="confirmReset()">🗑 รีเซ็ตยอดวันนี้</button>
+  </div>
+  <div class="page-spacer"></div>
+</div>
+
+<!-- ═══ PAGE: HISTORY ═══ -->
+<div class="page" id="page-history">
+  <div class="sec-label">📋 รายการที่บันทึก</div>
+  <div id="historyList"></div>
+  <div class="page-spacer"></div>
+</div>
+
+<!-- ═══ PAGE: MENU BOARD ═══ -->
+<div class="page" id="page-menu">
+  <div class="note-card">📋 รายการเมนูและราคาทั้งหมด</div>
+  <div id="menuBoard"></div>
+  <div class="page-spacer"></div>
+</div>
+
+<!-- CART BAR -->
+<div class="cart-bar">
+  <div class="cart-summary">
+    <div class="cart-dishes"><span id="cartDishes">0</span> <span>จาน</span></div>
+    <div class="cart-thb" id="cartThb">฿0</div>
+  </div>
+  <button class="confirm-btn" id="confirmBtn" onclick="confirmSale()" disabled>✅ บันทึกการขาย</button>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  MENU DATA
+// ══════════════════════════════════════════════════════
+const MENU = [
+  // ยำ/ลาบ/ก้อย
+  { id:'dab_wan',      emoji:'🥩', name:'ดับหวาน',          cat:'ยำ/ลาบ/ก้อย', prices:[{label:'จาน',price:80}] },
+  { id:'laab_bai',     emoji:'🌿', name:'ลาบใบนาง',         cat:'ยำ/ลาบ/ก้อย', prices:[{label:'จาน',price:80}] },
+  { id:'koy_neua',     emoji:'🥩', name:'ก้อยเนื้อ',         cat:'ยำ/ลาบ/ก้อย', prices:[{label:'จาน',price:80}] },
+  { id:'namtok',       emoji:'🩸', name:'น้ำตกเนื้อ',        cat:'ยำ/ลาบ/ก้อย', prices:[{label:'จาน',price:80}] },
+  { id:'laab_suk',     emoji:'🔥', name:'ลาบสุก',            cat:'ยำ/ลาบ/ก้อย', prices:[{label:'จาน',price:80}] },
+  { id:'laab_ped',     emoji:'🦆', name:'ลาบเป็ด',           cat:'ยำ/ลาบ/ก้อย', prices:[{label:'จาน',price:80}] },
+  { id:'koy_seua',     emoji:'🐯', name:'ก้อยเสือคัว',       cat:'ยำ/ลาบ/ก้อย', prices:[{label:'จาน',price:80}] },
+  { id:'seua_rong',    emoji:'🥩', name:'เสือร้องให้',       cat:'ยำ/ลาบ/ก้อย', prices:[{label:'เล็ก',price:80},{label:'ใหญ่',price:100}] },
+  // ต้ม/ลวก
+  { id:'tom_krueng',   emoji:'🍲', name:'ต้มเครื่องใน',      cat:'ต้ม/ลวก', prices:[{label:'จาน',price:80}] },
+  { id:'luak_jing',    emoji:'🫕', name:'ลวกจิ้นน่องลาย',    cat:'ต้ม/ลวก', prices:[{label:'จาน',price:100}] },
+  { id:'luak_neua',    emoji:'🥩', name:'ลวกจิ้นเนื้อ+เครื่องใน', cat:'ต้ม/ลวก', prices:[{label:'จาน',price:100}] },
+  { id:'tom_haeng',    emoji:'🍖', name:'ต้มแห้งเครื่องใน',  cat:'ต้ม/ลวก', prices:[{label:'จาน',price:100}] },
+  { id:'tom_en',       emoji:'💎', name:'ต้มเอ็นแก้ว',        cat:'ต้ม/ลวก', prices:[{label:'จาน',price:100}] },
+  // ซอย/พิเศษ
+  { id:'soy_joo',      emoji:'🔪', name:'ซอยจู้',            cat:'พิเศษ', prices:[{label:'เล็ก',price:100},{label:'ใหญ่',price:150}] },
+];
+
+const CATS = ['ยำ/ลาบ/ก้อย','ต้ม/ลวก','พิเศษ'];
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+function loadState() {
+  try { const s = localStorage.getItem('sahaiPos'); return s ? JSON.parse(s) : {cart:{},sold:{},history:[]}; }
+  catch(e) { return {cart:{},sold:{},history:[]}; }
+}
+function saveState(s) { try { localStorage.setItem('sahaiPos', JSON.stringify(s)); } catch(e){} }
+let state = loadState();
+let modalItem = null, modalSelectedPrice = null;
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+function init() {
+  updateClock(); setInterval(updateClock, 1000);
+  buildMenu(); buildMenuBoard();
+  renderCart(); renderSummary(); renderHistory();
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clockBadge').textContent = now.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('topDate').textContent = now.toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+
+// ══════════════════════════════════════════════════════
+//  BUILD MENU
+// ══════════════════════════════════════════════════════
+function buildMenu() {
+  const container = document.getElementById('menuContainer');
+  container.innerHTML = '';
+  CATS.forEach(cat => {
+    const items = MENU.filter(m => m.cat === cat);
+    const label = document.createElement('div'); label.className = 'sec-label'; label.textContent = cat;
+    container.appendChild(label);
+    const grid = document.createElement('div'); grid.className = 'menu-grid';
+    items.forEach(item => {
+      const qty = cartQtyForItem(item.id);
+      const card = document.createElement('div');
+      card.className = 'menu-card' + (qty > 0 ? ' sold' : '');
+      card.id = 'card-' + item.id;
+      card.onclick = () => handleMenuClick(item);
+      const priceText = item.prices.length === 1
+        ? `฿${item.prices[0].price}`
+        : `฿${item.prices[0].price} <span class="price2">/ ฿${item.prices[1].price}</span>`;
+      card.innerHTML = `
+        <span class="menu-card-emoji">${item.emoji}</span>
+        <div class="menu-card-name">${item.name}</div>
+        <div class="menu-card-price">${priceText}</div>
+        <div class="menu-card-count${qty===0?' hidden':''}" id="cnt-${item.id}">${qty}</div>
+      `;
+      grid.appendChild(card);
+    });
+    container.appendChild(grid);
+  });
+}
+
+function cartQtyForItem(id) {
+  return Object.entries(state.cart).filter(([k,v]) => k.startsWith(id+'_') && v > 0).reduce((a,[,v])=>a+v,0);
+}
+
+function handleMenuClick(item) {
+  if (item.prices.length === 1) {
+    // add directly
+    const key = item.id + '_' + item.prices[0].label;
+    state.cart[key] = (state.cart[key]||0) + 1;
+    saveState(state);
+    updateCardUI(item.id);
+    renderCart();
+    showToast(`+1 ${item.emoji} ${item.name} ฿${item.prices[0].price}`);
+  } else {
+    openModal(item);
+  }
+}
+
+function updateCardUI(id) {
+  const qty = cartQtyForItem(id);
+  const card = document.getElementById('card-'+id);
+  if (!card) return;
+  if (qty > 0) card.classList.add('sold'); else card.classList.remove('sold');
+  const cnt = document.getElementById('cnt-'+id);
+  if (cnt) { if (qty > 0) { cnt.classList.remove('hidden'); cnt.textContent = qty; } else cnt.classList.add('hidden'); }
+}
+
+// ══════════════════════════════════════════════════════
+//  MODAL
+// ══════════════════════════════════════════════════════
+function openModal(item) {
+  modalItem = item;
+  modalSelectedPrice = item.prices[0];
+  document.getElementById('modalTitle').textContent = item.emoji + ' ' + item.name;
+  document.getElementById('modalSub').textContent = 'เลือกขนาด';
+  const opts = document.getElementById('sizeOptions');
+  opts.innerHTML = '';
+  item.prices.forEach((p,i) => {
+    const btn = document.createElement('div');
+    btn.className = 'size-opt' + (i===0?' active':'');
+    btn.innerHTML = `${p.label}<span class="opt-price">฿${p.price}</span>`;
+    btn.onclick = () => {
+      document.querySelectorAll('.size-opt').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      modalSelectedPrice = p;
+    };
+    opts.appendChild(btn);
+  });
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+function closeModal() { document.getElementById('modalOverlay').classList.remove('show'); modalItem = null; }
+
+function addFromModal() {
+  if (!modalItem || !modalSelectedPrice) return;
+  const key = modalItem.id + '_' + modalSelectedPrice.label;
+  state.cart[key] = (state.cart[key]||0) + 1;
+  saveState(state);
+  updateCardUI(modalItem.id);
+  renderCart();
+  showToast(`+1 ${modalItem.emoji} ${modalItem.name} (${modalSelectedPrice.label}) ฿${modalSelectedPrice.price}`);
+  closeModal();
+}
+
+// ══════════════════════════════════════════════════════
+//  CART
+// ══════════════════════════════════════════════════════
+function renderCart() {
+  let dishes = 0, total = 0;
+  for (const [key, qty] of Object.entries(state.cart)) {
+    if (!qty) continue;
+    const [id, label] = key.split('_');
+    const item = MENU.find(m => m.id === id);
+    if (!item) continue;
+    const p = item.prices.find(x=>x.label===label);
+    if (p) { dishes += qty; total += qty * p.price; }
+  }
+  document.getElementById('cartDishes').textContent = dishes;
+  document.getElementById('cartThb').textContent = '฿' + total.toLocaleString();
+  document.getElementById('confirmBtn').disabled = dishes === 0;
+}
+
+function confirmSale() {
+  let items = [], total = 0;
+  for (const [key, qty] of Object.entries(state.cart)) {
+    if (!qty) continue;
+    const [id, label] = key.split('_');
+    const item = MENU.find(m => m.id === id);
+    if (!item) continue;
+    const p = item.prices.find(x=>x.label===label);
+    if (!p) continue;
+    const sub = qty * p.price;
+    total += sub;
+    items.push({ id, name:item.name, emoji:item.emoji, qty, label, price:p.price, sub });
+    const k = id+'_'+label;
+    state.sold[k] = (state.sold[k]||0) + qty;
+  }
+  const ts = new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+  state.history.unshift({ time:ts, items, total });
+  if (state.history.length > 100) state.history.pop();
+  state.cart = {};
+  saveState(state);
+  buildMenu(); renderCart(); renderSummary(); renderHistory();
+  showToast('✅ บันทึกแล้ว! ฿'+total.toLocaleString());
+}
+
+// ══════════════════════════════════════════════════════
+//  SUMMARY
+// ══════════════════════════════════════════════════════
+function renderSummary() {
+  let totalDishes=0, totalThb=0;
+  for (const [key,qty] of Object.entries(state.sold)) {
+    const [id,label] = key.split('_');
+    const item = MENU.find(m=>m.id===id);
+    if (!item) continue;
+    const p = item.prices.find(x=>x.label===label);
+    if (p) { totalDishes+=qty; totalThb+=qty*p.price; }
+  }
+  const txCount = state.history.length;
+  const avg = txCount > 0 ? Math.round(totalThb/txCount) : 0;
+
+  document.getElementById('statGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">🍽 จานที่ขาย</div><div class="stat-value">${totalDishes}</div><div class="stat-sub">จาน</div></div>
+    <div class="stat-card"><div class="stat-label">💰 รายได้รวม</div><div class="stat-value green">฿${totalThb.toLocaleString()}</div><div class="stat-sub">บาท</div></div>
+    <div class="stat-card"><div class="stat-label">🧾 ออเดอร์</div><div class="stat-value gold">${txCount}</div><div class="stat-sub">ครั้ง</div></div>
+    <div class="stat-card"><div class="stat-label">📈 เฉลี่ย/ครั้ง</div><div class="stat-value red">฿${avg}</div><div class="stat-sub">บาท</div></div>
+  `;
+
+  const ranks = [];
+  for (const [key,qty] of Object.entries(state.sold)) {
+    const [id,label] = key.split('_');
+    const item = MENU.find(m=>m.id===id);
+    if (!item) continue;
+    const p = item.prices.find(x=>x.label===label);
+    if (!p) continue;
+    const ex = ranks.find(r=>r.id===id);
+    if (ex) { ex.dishes+=qty; ex.thb+=qty*p.price; } else ranks.push({id,name:item.name,emoji:item.emoji,dishes:qty,thb:qty*p.price});
+  }
+  ranks.sort((a,b)=>b.dishes-a.dishes);
+  const medals=['gold','silver','bronze'];
+  const el = document.getElementById('rankList');
+  if (!ranks.length) { el.innerHTML='<div class="empty"><div class="empty-icon">🥩</div>ยังไม่มีข้อมูล</div>'; return; }
+  el.innerHTML = ranks.slice(0,8).map((r,i)=>`
+    <div class="rank-item">
+      <div class="rank-no ${medals[i]||''}">${i+1}</div>
+      <div class="rank-emoji">${r.emoji}</div>
+      <div class="rank-info"><div class="rank-name">${r.name}</div><div class="rank-detail">฿${r.thb.toLocaleString()} รวม</div></div>
+      <div class="rank-cups">${r.dishes} จาน<span>฿${r.thb.toLocaleString()}</span></div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════
+//  HISTORY
+// ══════════════════════════════════════════════════════
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!state.history.length) { el.innerHTML='<div class="empty"><div class="empty-icon">📋</div>ยังไม่มีประวัติ</div>'; return; }
+  el.innerHTML = state.history.map(h=>`
+    <div class="history-item">
+      <div style="flex:1">
+        <div class="history-time">🕐 ${h.time}</div>
+        <div class="history-items">${h.items.map(i=>`${i.emoji}${i.name}${i.label!=='จาน'?'('+i.label+')':''}×${i.qty}`).join(', ')}</div>
+      </div>
+      <div class="history-total">฿${h.total.toLocaleString()}</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════
+//  MENU BOARD
+// ══════════════════════════════════════════════════════
+function buildMenuBoard() {
+  const el = document.getElementById('menuBoard');
+  el.innerHTML = '';
+  CATS.forEach(cat => {
+    const label = document.createElement('div'); label.className='sec-label'; label.textContent=cat;
+    el.appendChild(label);
+    const tbl = document.createElement('div');
+    tbl.style.cssText = 'background:var(--surface);border-radius:12px;overflow:hidden;border:1px solid var(--border);margin-bottom:4px;';
+    MENU.filter(m=>m.cat===cat).forEach((item,i) => {
+      const row = document.createElement('div');
+      row.style.cssText = `display:flex;align-items:center;padding:12px 14px;gap:12px;${i%2===0?'background:var(--surface)':'background:var(--surface2)'};`;
+      const priceStr = item.prices.map(p=>`${p.label!=='จาน'?p.label+' ':''}฿${p.price}`).join(' / ');
+      row.innerHTML = `<span style="font-size:1.4rem">${item.emoji}</span><span style="flex:1;font-family:Prompt,sans-serif;font-weight:700;font-size:0.9rem">${item.name}</span><span style="color:var(--accent3);font-weight:700;font-size:0.88rem">${priceStr}</span>`;
+      tbl.appendChild(row);
+    });
+    el.appendChild(tbl);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════════════
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  el.classList.add('active');
+  if(name==='summary') renderSummary();
+  if(name==='history') renderHistory();
+}
+let toastTimer;
+function showToast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function confirmReset() {
+  if(confirm('รีเซ็ตยอดวันนี้ทั้งหมด?\n(ประวัติจะถูกล้างด้วย)')) {
+    state={cart:{},sold:{},history:[]}; saveState(state);
+    buildMenu(); renderCart(); renderSummary(); renderHistory();
+    showToast('🗑 รีเซ็ตเรียบร้อย');
+  }
+}
+// Close modal on overlay click
+document.getElementById('modalOverlay').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+
+init();
+</script>
+</body>
+</html>
